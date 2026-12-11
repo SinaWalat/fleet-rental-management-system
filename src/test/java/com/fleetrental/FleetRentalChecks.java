@@ -4,6 +4,8 @@ import java.time.LocalDate;
 import java.util.List;
 
 public final class FleetRentalChecks {
+    private static final LocalDate FIXED_TODAY = LocalDate.of(2026, 12, 5);
+
     public static void main(String[] args) {
         checkAQ01EmptySchedule();
         checkAQ02OverlappingInterval();
@@ -11,11 +13,19 @@ public final class FleetRentalChecks {
         checkAQ04DifferentVehicleSameDates();
         checkAQ05EqualAndReversedDates();
         checkEncapsulationAndTierLimits();
-        System.out.println("PASS: All FleetRentalChecks (AQ-01..AQ-05 + Encapsulation & Tier invariants) succeeded.");
+        System.out.println("PASS: All FleetRentalChecks succeeded on refactored SOLID coordinator.");
+    }
+
+    private static FleetRentalCoordinator newCoordinator() {
+        return FleetRentalCompositionRoot.createWith(
+            new InMemoryRentalRepository(),
+            () -> FIXED_TODAY,
+            new AuditLogNotificationSender()
+        );
     }
 
     private static void checkAQ01EmptySchedule() {
-        FleetRentalCoordinator coordinator = new FleetRentalCoordinator();
+        FleetRentalCoordinator coordinator = newCoordinator();
         AvailabilityResult res = coordinator.checkAvailability(
             "VEH-101", LocalDate.of(2026, 12, 10), LocalDate.of(2026, 12, 14)
         );
@@ -67,7 +77,6 @@ public final class FleetRentalChecks {
     private static void checkEncapsulationAndTierLimits() {
         FleetRentalCoordinator coordinator = seededCoordinator();
 
-        // Snapshot must reject external mutation
         List<RentalRecord> snapshot = coordinator.getActiveRentalsSnapshot();
         boolean threw = false;
         try {
@@ -79,14 +88,12 @@ public final class FleetRentalChecks {
             throw new AssertionError("Encapsulation leak: snapshot list was mutable.");
         }
 
-        // Individual tier max 1 concurrent rental
         RentalOutcome quotaReject = coordinator.reserveVehicle(
             "CUST-01", CustomerTier.INDIVIDUAL, "VEH-202",
             LocalDate.of(2026, 12, 10), LocalDate.of(2026, 12, 12)
         );
         assertEqual("QUOTA_EXCEEDED", quotaReject.getCode(), "Individual quota enforcement");
 
-        // Individual tier max 7 days
         RentalOutcome durationReject = coordinator.reserveVehicle(
             "CUST-99", CustomerTier.INDIVIDUAL, "VEH-202",
             LocalDate.of(2026, 12, 10), LocalDate.of(2026, 12, 20)
@@ -95,7 +102,7 @@ public final class FleetRentalChecks {
     }
 
     private static FleetRentalCoordinator seededCoordinator() {
-        FleetRentalCoordinator coordinator = new FleetRentalCoordinator();
+        FleetRentalCoordinator coordinator = newCoordinator();
         RentalOutcome seed = coordinator.reserveVehicle(
             "CUST-01", CustomerTier.INDIVIDUAL, "VEH-101",
             LocalDate.of(2026, 12, 10), LocalDate.of(2026, 12, 14)

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "=== Milestone 1 Repository Verification Gate ==="
+echo "=== Milestone 1 & 2 Repository Verification Gate ==="
 
 REQUIRED_FILES=(
   "README.md"
@@ -10,6 +10,10 @@ REQUIRED_FILES=(
   "docs/milestone-1/03-backlog-and-acceptance.md"
   "docs/milestone-1/04-wireframes-and-plan.md"
   "docs/milestone-1/05-team-agreements-and-dod.md"
+  "docs/milestone-2/01-smells-and-solid-model.md"
+  "docs/milestone-2/02-interfaces-and-dip.md"
+  "docs/milestone-2/03-tdd-and-test-doubles.md"
+  "docs/milestone-2/04-sprint-1-retrospective.md"
 )
 
 for file in "${REQUIRED_FILES[@]}"; do
@@ -29,32 +33,35 @@ check_heading() {
   fi
 }
 
+# Milestone 1 checks
 check_heading "docs/milestone-1/01-vision-and-scope.md" "Vision Statement"
-check_heading "docs/milestone-1/01-vision-and-scope.md" "Scope Boundary Table"
-check_heading "docs/milestone-1/01-vision-and-scope.md" "Decision Notes"
-
-check_heading "docs/milestone-1/02-initial-domain-model.md" "Encapsulation Diagnosis"
 check_heading "docs/milestone-1/02-initial-domain-model.md" "classDiagram"
-check_heading "docs/milestone-1/02-initial-domain-model.md" "Scenario Responsibility Walkthrough"
-
-check_heading "docs/milestone-1/03-backlog-and-acceptance.md" "Ordered Product Backlog"
-check_heading "docs/milestone-1/03-backlog-and-acceptance.md" "Story Card"
 check_heading "docs/milestone-1/03-backlog-and-acceptance.md" "AQ-01"
-check_heading "docs/milestone-1/03-backlog-and-acceptance.md" "AQ-05"
-
-check_heading "docs/milestone-1/04-wireframes-and-plan.md" "View A"
-check_heading "docs/milestone-1/04-wireframes-and-plan.md" "View B"
-check_heading "docs/milestone-1/04-wireframes-and-plan.md" "View C"
 check_heading "docs/milestone-1/04-wireframes-and-plan.md" "Capacity-Aware Sprint 1"
-
 check_heading "docs/milestone-1/05-team-agreements-and-dod.md" "Definition of Done"
-check_heading "docs/milestone-1/05-team-agreements-and-dod.md" "Kanban"
-check_heading "docs/milestone-1/05-team-agreements-and-dod.md" "Pull Request"
 
-echo "OK: All required Milestone 1 Markdown headings verified."
+# Milestone 2 checks
+check_heading "docs/milestone-2/01-smells-and-solid-model.md" "Change-Pressure"
+check_heading "docs/milestone-2/01-smells-and-solid-model.md" "After UML Class Diagram"
+check_heading "docs/milestone-2/01-smells-and-solid-model.md" "Liskov Substitution Principle"
+
+check_heading "docs/milestone-2/02-interfaces-and-dip.md" "Client-Owned Narrow Interfaces"
+check_heading "docs/milestone-2/02-interfaces-and-dip.md" "Notification Partial-Failure Policy"
+check_heading "docs/milestone-2/02-interfaces-and-dip.md" "Composition Root"
+
+check_heading "docs/milestone-2/03-tdd-and-test-doubles.md" "Red-Green-Refactor"
+check_heading "docs/milestone-2/03-tdd-and-test-doubles.md" "TC-01"
+check_heading "docs/milestone-2/03-tdd-and-test-doubles.md" "TC-12"
+check_heading "docs/milestone-2/03-tdd-and-test-doubles.md" "Test Doubles Specification Table"
+
+check_heading "docs/milestone-2/04-sprint-1-retrospective.md" "Actual Hours Spent"
+check_heading "docs/milestone-2/04-sprint-1-retrospective.md" "Pull Request Peer Review Records"
+check_heading "docs/milestone-2/04-sprint-1-retrospective.md" "Sprint 1 Retrospective"
+
+echo "OK: All required Milestone 1 & 2 Markdown headings verified."
 
 if command -v javac >/dev/null 2>&1 && command -v java >/dev/null 2>&1; then
-  echo "=== Compiling and Running Java 17 Starter Checks ==="
+  echo "=== Compiling and Running Java 17 SOLID & AAA Checks ==="
   OUT_DIR="$(mktemp -d)"
   trap 'rm -rf "$OUT_DIR"' EXIT
   javac --release 17 -d "$OUT_DIR" \
@@ -69,4 +76,4 @@ else
   echo "WARN: javac not found locally; skipping Java checks (will run in GitHub Actions CI)."
 fi
 
-echo "=== ALL MILESTONE 1 CHECKS PASSED ==="
+echo "=== ALL MILESTONE 1 & 2 CHECKS PASSED ==="

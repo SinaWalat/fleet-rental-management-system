@@ -1,45 +1,17 @@
-# Fleet Rental Management System
+# Fleet Rental Management System (SE506)
 
-**Module:** SE506 — Object Oriented Development and Agile Practices  
-**Institution:** University of Kurdistan Hewlêr (UKH), Department of Computer Science and Engineering  
-**Module Leader:** Dr. Polla Abdulhamid Fattah  
-**Selected Domain:** Domain C — Fleet Vehicle Rental & Dispatch System  
-**Current Milestone:** Project Milestone 2 (Sprint 1 — MVP with SOLID Design Modelling & Simulated TDD)
+**Team:** Sina Walat & Elaf Mustafa  
+**Course:** SE506 — Object Oriented Development and Agile Practices (UKH)
 
----
+## Milestones Delivered
+* **Milestone 1 (Foundation & Encapsulation):** Vision, scope boundaries, encapsulated 6-class UML model, 5 Given/When/Then acceptance examples, Views A–C wireframes, Sprint 1 capacity plan, DoD, and Kanban WIP policy (`docs/milestone-1/`).
+* **Milestone 2 (SOLID & TDD):** Code-smell analysis, `RentalPolicy` (SRP/OCP/LSP), narrow ISP/DIP ports (`RentalRepository`, `DateProvider`, `NotificationSender`), `FleetRentalCompositionRoot`, partial-failure policy, 2 Red-Green-Refactor cycles, 12 AAA checks (`TC-01`–`TC-12`) with 4 Test Doubles, and Sprint 1 Retrospective (`docs/milestone-2/`).
+* **Milestone 3 (Design Patterns & 4-Layer Architecture):**
+  * **Adapter & Decorator:** `LegacyDriverDirectoryAdapter` (fail-closed translation for valid, unknown, corrupted, and outage cases), `AuditLoggingNotificationDecorator`, and declined Abstract Factory justification (`docs/milestone-3/01-adapter-and-creational-patterns.md`).
+  * **Strategy vs. State:** 5-state `RentalLifecycle` (`REQUESTED → CONFIRMED → ACTIVE → COMPLETED / CANCELLED`) with zero public `setStatus(...)`, AAA checks `TC-13`–`TC-19`, and Observer/Command risk analysis (`docs/milestone-3/02-strategy-and-state-models.md`).
+  * **4-Layer Package Architecture & ADR:** `com.fleetrental.{domain, application, infrastructure, ui}`, 4×4 Permitted-Dependency Matrix, REP/CCP/CRP & ADP/SDP/SAP justification, Entities vs. Value Objects (`docs/milestone-3/03-layered-package-architecture.md`), `docs/ADR-001-layered-architecture.md`, and Sprint 2 Retrospective (`docs/milestone-3/04-sprint-2-retrospective.md`).
 
-## Team Members
+## Automated Verification Gate
+Run all Markdown checks, 4-layer forbidden-import checks, Java 17 compilation, and all 19 AAA test cases (`TC-01`–`TC-19`) locally:
 
-| Name | Role Focus |
-| :--- | :--- |
-| **Sina Walat** | SOLID Architecture, Composition Root & Repository/CI Lead |
-| **Elaf Mustafa** | Simulated TDD, AAA Test Specifications, Test Doubles & QA Lead |
-
----
-
-## Milestone 2 Deliverables Navigation
-
-| Deliverable | Document | Summary |
-| :--- | :--- | :--- |
-| **2.1 Smells & SOLID Model** | [`docs/milestone-2/01-smells-and-solid-model.md`](docs/milestone-2/01-smells-and-solid-model.md) | 4 change pressures, 4 structural smells, Before/After SOLID UML diagrams, over-engineering stop boundaries, and LSP contract/violation analysis. |
-| **2.2 Interfaces & DIP** | [`docs/milestone-2/02-interfaces-and-dip.md`](docs/milestone-2/02-interfaces-and-dip.md) | 3 narrow client-owned ISP/DIP interfaces vs. fat interface, notification partial-failure policy, and Composition Root wiring. |
-| **2.3 TDD & Test Doubles** | [`docs/milestone-2/03-tdd-and-test-doubles.md`](docs/milestone-2/03-tdd-and-test-doubles.md) | 2 Red-Green-Refactor episodes, 12-case Arrange-Act-Assert table (`TC-01`–`TC-12`), and Stub/Fake/Spy/Fault Test Doubles table. |
-| **2.4 Sprint 1 Retrospective** | [`docs/milestone-2/04-sprint-1-retrospective.md`](docs/milestone-2/04-sprint-1-retrospective.md) | Sprint 1 workboard & capacity actuals vs. forecast, Sprint 2 forecast, 2 peer PR review records (Template C.8), and Retrospective (Template C.12). |
-
-## Milestone 1 Deliverables Navigation
-
-| Deliverable | Document | Summary |
-| :--- | :--- | :--- |
-| **1.1 Vision & Scope** | [`docs/milestone-1/01-vision-and-scope.md`](docs/milestone-1/01-vision-and-scope.md) | Vision statement, scope boundary table, constraints vs. assumptions, and 2 decision notes. |
-| **1.2 Initial OO Domain Model** | [`docs/milestone-1/02-initial-domain-model.md`](docs/milestone-1/02-initial-domain-model.md) | Starter monolith diagnosis, invariants, Mermaid UML Class Diagram, and scenario traces. |
-| **1.3 Backlog & Acceptance** | [`docs/milestone-1/03-backlog-and-acceptance.md`](docs/milestone-1/03-backlog-and-acceptance.md) | 6-item ordered backlog, INVEST check, `US-02` Story Card, and 5 Acceptance Examples (`AQ-01`–`AQ-05`). |
-| **1.4 Wireframes & Plan** | [`docs/milestone-1/04-wireframes-and-plan.md`](docs/milestone-1/04-wireframes-and-plan.md) | Views A, B, and C wireframes and Capacity-Aware Sprint 1 Task Breakdown. |
-| **1.5 Team Agreements & DoD** | [`docs/milestone-1/05-team-agreements-and-dod.md`](docs/milestone-1/05-team-agreements-and-dod.md) | Definition of Done, Kanban WIP policy, and PR #1 peer review evidence. |
-
----
-
-## Running the Automated Verification Gate
-
-```bash
-./scripts/check.sh
-```
+    ./scripts/check.sh

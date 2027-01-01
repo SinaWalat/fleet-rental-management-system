@@ -1,5 +1,10 @@
 package com.fleetrental;
 
+import com.fleetrental.application.*;
+import com.fleetrental.domain.*;
+import com.fleetrental.infrastructure.*;
+import com.fleetrental.ui.*;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;

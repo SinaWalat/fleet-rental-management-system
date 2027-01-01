@@ -15,12 +15,33 @@ public final class FleetRentalCoordinator {
     private final Map<CustomerTier, RentalPolicy> policies;
     private final DateProvider dateProvider;
     private final NotificationSender notificationSender;
+    private final FeatureFlagProvider featureFlagProvider;
+    private final InsuranceWaiverGate insuranceWaiverGate;
 
     public FleetRentalCoordinator(
         RentalRepository repository,
         Map<CustomerTier, RentalPolicy> policies,
         DateProvider dateProvider,
         NotificationSender notificationSender
+    ) {
+        this(
+            repository,
+            policies,
+            dateProvider,
+            notificationSender,
+            flagName -> false,
+            new InsuranceWaiverGate((driver, vClass, period) ->
+                WaiverCheckResult.registerUnavailable("No insurance waiver register configured."))
+        );
+    }
+
+    public FleetRentalCoordinator(
+        RentalRepository repository,
+        Map<CustomerTier, RentalPolicy> policies,
+        DateProvider dateProvider,
+        NotificationSender notificationSender,
+        FeatureFlagProvider featureFlagProvider,
+        InsuranceWaiverGate insuranceWaiverGate
     ) {
         this.repository = Objects.requireNonNull(repository, "repository must not be null");
         Objects.requireNonNull(policies, "policies must not be null");
@@ -29,6 +50,8 @@ public final class FleetRentalCoordinator {
         this.policies = Collections.unmodifiableMap(copy);
         this.dateProvider = Objects.requireNonNull(dateProvider, "dateProvider must not be null");
         this.notificationSender = Objects.requireNonNull(notificationSender, "notificationSender must not be null");
+        this.featureFlagProvider = Objects.requireNonNull(featureFlagProvider, "featureFlagProvider must not be null");
+        this.insuranceWaiverGate = Objects.requireNonNull(insuranceWaiverGate, "insuranceWaiverGate must not be null");
     }
 
     public AvailabilityResult checkAvailability(String vehicleId, LocalDate start, LocalDate end) {
@@ -55,8 +78,24 @@ public final class FleetRentalCoordinator {
     public RentalOutcome reserveVehicle(
         String customerId, CustomerTier tier, String vehicleId, LocalDate start, LocalDate end
     ) {
-        if (customerId == null || customerId.isBlank() || vehicleId == null || vehicleId.isBlank() || tier == null) {
-            return RentalOutcome.rejected("INVALID_INPUT", "Customer ID, tier, and vehicle ID are required.");
+        return reserveVehicle(customerId, tier, vehicleId, "STANDARD", start, end);
+    }
+
+    public RentalOutcome reserveVehicle(
+        String customerId, CustomerTier tier, String vehicleId, String vehicleClass, LocalDate start, LocalDate end
+    ) {
+        if (customerId == null || customerId.isBlank() || vehicleId == null || vehicleId.isBlank()
+            || vehicleClass == null || vehicleClass.isBlank() || tier == null) {
+            return RentalOutcome.rejected("INVALID_INPUT", "Customer ID, tier, vehicle ID, and class are required.");
+        }
+        // CR-01 Rollout Guard: short-circuit TEMP_PERMIT before touching external waiver register
+        if (tier == CustomerTier.TEMP_PERMIT
+            && !featureFlagProvider.isEnabled(FeatureFlagProvider.TEMP_PERMIT_ENABLED)) {
+            return RentalOutcome.rejected(
+                "FEATURE_DISABLED",
+                "Temporary International Permit bookings are disabled by feature flag "
+                    + FeatureFlagProvider.TEMP_PERMIT_ENABLED + "."
+            );
         }
         final RentalPeriod candidate;
         try {
@@ -77,6 +116,12 @@ public final class FleetRentalCoordinator {
         Optional<PolicyViolation> violation = policy.validate(candidate, currentActive);
         if (violation.isPresent()) {
             return RentalOutcome.rejected(violation.get().getCode(), violation.get().getMessage());
+        }
+        if (tier == CustomerTier.TEMP_PERMIT) {
+            WaiverCheckResult waiverResult = insuranceWaiverGate.verify(customerId, vehicleClass, candidate);
+            if (!waiverResult.isApproved()) {
+                return RentalOutcome.rejected(waiverResult.getRejectionCode(), waiverResult.getMessage());
+            }
         }
         Optional<RentalRecord> conflict = repository.findConflict(vehicleId, candidate);
         if (conflict.isPresent()) {

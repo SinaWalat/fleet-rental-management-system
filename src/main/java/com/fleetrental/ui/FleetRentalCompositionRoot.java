@@ -17,9 +17,34 @@ public final class FleetRentalCompositionRoot {
     public static FleetRentalCoordinator createWith(
         RentalRepository repository, DateProvider dateProvider, NotificationSender notificationSender
     ) {
+        return createWithCr01(
+            repository,
+            dateProvider,
+            notificationSender,
+            new ConfigFeatureFlagProvider(false),
+            (driver, vClass, period) ->
+                WaiverCheckResult.registerUnavailable("No insurance waiver register configured.")
+        );
+    }
+
+    public static FleetRentalCoordinator createWithCr01(
+        RentalRepository repository,
+        DateProvider dateProvider,
+        NotificationSender notificationSender,
+        FeatureFlagProvider featureFlagProvider,
+        InsuranceWaiverRegister waiverRegister
+    ) {
         Map<CustomerTier, RentalPolicy> policies = new EnumMap<>(CustomerTier.class);
         policies.put(CustomerTier.INDIVIDUAL, new IndividualRentalPolicy());
         policies.put(CustomerTier.CORPORATE, new CorporateRentalPolicy());
-        return new FleetRentalCoordinator(repository, policies, dateProvider, notificationSender);
+        policies.put(CustomerTier.TEMP_PERMIT, new TempPermitRentalPolicy());
+        return new FleetRentalCoordinator(
+            repository,
+            policies,
+            dateProvider,
+            notificationSender,
+            featureFlagProvider,
+            new InsuranceWaiverGate(waiverRegister)
+        );
     }
 }

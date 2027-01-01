@@ -36,6 +36,9 @@ public final class LegacyDriverDirectoryAdapter implements DriverDirectory {
         if ("CORP".equals(code)) {
             return DriverVerificationResult.verified(CustomerTier.CORPORATE);
         }
+        if ("TEMP".equals(code)) {
+            return DriverVerificationResult.verified(CustomerTier.TEMP_PERMIT);
+        }
         return DriverVerificationResult.corrupted(raw);
     }
 }

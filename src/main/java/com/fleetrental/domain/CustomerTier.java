@@ -2,5 +2,6 @@ package com.fleetrental.domain;
 
 public enum CustomerTier {
     INDIVIDUAL,
-    CORPORATE
+    CORPORATE,
+    TEMP_PERMIT
 }

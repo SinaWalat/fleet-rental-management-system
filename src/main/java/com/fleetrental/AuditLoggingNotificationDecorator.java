@@ -14,7 +14,7 @@ public final class AuditLoggingNotificationDecorator implements NotificationSend
     }
 
     @Override
-    public void sendConfirmation(RentalRecord record) {
+    public void sendConfirmation(RentalRecord record) throws NotificationDeliveryException {
         try {
             delegate.sendConfirmation(record);
             auditEntries.add("AUDIT:DELIVERED:" + record.getRentalId() + ":" + record.getVehicleId());
